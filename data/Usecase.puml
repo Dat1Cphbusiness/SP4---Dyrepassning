@@ -1,15 +1,31 @@
 @startuml
-'https://plantuml.com/sequence-diagram
+!pragma layout smetana
+title Dyrepasning - Use case diagram
+left to right direction
 
-autonumber
+actor "Dyreejer" as Owner
+actor "Dyrepasser" as Sitter
 
-== Initialization ==
+rectangle "Dyrepasning-app" {
+  usecase "Registrer / log ind" as UC1
+  usecase "Opret dyr" as UC2
+  usecase "Opret passerprofil\nog tilgængelighed" as UC3
+  usecase "Søg og filtrer" as UC4
+  usecase "Swipe" as UC5
+  usecase "Se matches" as UC6
+  usecase "Chat" as UC7
+}
 
-Alice -> Bob: Authentication Request
-Bob --> Alice: Authentication Response
+Owner -- UC1
+Owner -- UC2
+Owner -- UC4
+Owner -- UC5
+Owner -- UC6
+Owner -- UC7
 
-== Repetition ==
-
-Alice -> Bob: Another authentication Request
-Alice <-- Bob: another authentication Response
+Sitter -- UC1
+Sitter -- UC3
+Sitter -- UC5
+Sitter -- UC6
+Sitter -- UC7
 @enduml
