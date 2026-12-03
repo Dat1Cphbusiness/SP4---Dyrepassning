@@ -92,7 +92,7 @@ class SearchService {
 
 
 User "1" -- "0..*" Pet : owns
-User "1" -- "0..*" Availability : has
+User "1" -- "0..*" Availability : hass
 
 User "1" -- "0..*" Swipe : sends
 Swipe "0..*" --> "1" User : targets
