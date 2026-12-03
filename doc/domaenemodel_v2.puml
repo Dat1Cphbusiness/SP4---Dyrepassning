@@ -1,0 +1,39 @@
+@startuml
+hide circle
+hide empty members
+
+class Dyreejer {
+  navn
+  område
+  telefon
+}
+class Aftale {
+  startdato
+  slutdato
+  status
+}
+class Dyrepasser {
+  navn
+  område
+  telefon
+  pris pr. dag
+  dyrearter
+}
+class "Kæledyr" as Kaeledyr {
+  navn
+  art
+  pasningsnoter
+}
+class Anmeldelse {
+  stjerner
+  kommentar
+}
+
+Dyreejer "1" -- "0..*" Aftale : opretter
+Aftale "0..*" -- "1" Dyrepasser : modtager
+Dyreejer "1" -- "1..*" Kaeledyr : ejer
+Aftale "0..*" -- "1" Kaeledyr : gælder
+Dyreejer "0..*" -- "0..*" Dyrepasser : har som favorit
+Dyreejer "1" -- "0..*" Anmeldelse : skriver
+Anmeldelse "0..*" -- "1" Dyrepasser : handler om
+@enduml

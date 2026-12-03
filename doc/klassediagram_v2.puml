@@ -1,0 +1,77 @@
+@startuml
+hide circle
+skinparam classAttributeIconSize 0
+
+class User {
+  - name : String
+  - area : String
+  - phone : String
+  + getName() : String
+  + getArea() : String
+}
+class Owner {
+  - pets : ArrayList<Pet>
+  - bookings : ArrayList<Booking>
+  - favorites : ArrayList<Sitter>
+  + addPet(pet : Pet) : void
+  + addFavorite(sitter : Sitter) : void
+  + showBookings() : void
+}
+class Sitter {
+  - pricePerDay : double
+  - animalTypes : ArrayList<String>
+  - reviews : ArrayList<Review>
+  + canSit(pet : Pet) : boolean
+  + addReview(review : Review) : void
+  + getAverageStars() : double
+}
+class Pet {
+  - name : String
+  - type : String
+  - careNotes : String
+  + getType() : String
+  + getCareNotes() : String
+}
+class Booking {
+  - owner : Owner
+  - sitter : Sitter
+  - pet : Pet
+  - startDate : String
+  - endDate : String
+  - status : String
+  + accept() : void
+  + decline() : void
+  + getStatus() : String
+  + getTotalPrice(days : int) : double
+}
+class Review {
+  - author : Owner
+  - stars : int
+  - comment : String
+  + getStars() : int
+}
+class Database {
+  + findSitters(area : String, animalType : String) : ArrayList<Sitter>
+  + saveBooking(booking : Booking) : void
+}
+class FileIO {
+  + readData(path : String) : ArrayList<String>
+  + saveData(lines : ArrayList<String>, path : String) : void
+}
+class TextIO {
+  + displayMessage(message : String) : void
+  + promptText(message : String) : String
+}
+
+User <|-- Owner
+User <|-- Sitter
+Owner "1" *-- "1..*" Pet
+Owner "1" -- "0..*" Booking
+Booking "0..*" --> "1" Sitter
+Booking "0..*" --> "1" Pet
+Owner "0..*" o-- "0..*" Sitter : favorites
+Sitter "1" *-- "0..*" Review
+Review "0..*" --> "1" Owner : author
+Database ..> Sitter
+Database ..> Booking
+@enduml
