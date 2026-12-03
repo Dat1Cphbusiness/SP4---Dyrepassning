@@ -1,15 +1,27 @@
 @startuml
 'https://plantuml.com/sequence-diagram
+title SP4 Domænemodel - Dyrepassning
 
-autonumber
+class User
+class Pet
+class Availability
+class Swipe
+class Match
+class Chat
+class Message
 
-== Initialization ==
+User "1" -- "0..*"Pet : owns
 
-Alice -> Bob: Authentication Request
-Bob --> Alice: Authentication Response
+User "1" -- "0..*" Availability : has
 
-== Repetition ==
+User "1" -- "0..*" Swipe : sends
+Swipe "0..*" --> "1" User : targets
 
-Alice -> Bob: Another authentication Request
-Alice <-- Bob: another authentication Response
+Match "0..*" -- "2" User : connects
+
+Match "1" -- "0..1" Chat : creates
+Chat "1" -- "2" User : participants
+
+Chat "1"-- "0..*"Message : contains
+User "1" -- "0..*" Message : sends
 @enduml
