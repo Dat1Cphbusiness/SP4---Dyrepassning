@@ -24,7 +24,7 @@ class Pet {
     - String animalType
     - String breed
     - int age
-    - String description
+    - String descriptionn
 
     + Pet(int petId, String name, String animalType,
     String breed, int age, String description)
