@@ -1,15 +1,111 @@
 @startuml
 'https://plantuml.com/sequence-diagram
+title SP4 Klassediagram - Dyrepassning
 
-autonumber
+class User {
+- int userId
+- String username
+- String password
+- String email
+- String name
+- String role
 
-== Initialization ==
++ User (int userId, String username, String password,
+String email, String name, String role)
++ Login (String username, String password) : boolean
++ Register(): void
++ updateProfile() : void
++ Swipe (User target, boolean interested) : void
+}
 
-Alice -> Bob: Authentication Request
-Bob --> Alice: Authentication Response
+class Pet {
+ - int petId
+    - String name
+    - String animalType
+    - String breed
+    - int age
+    - String description
 
-== Repetition ==
+    + Pet(int petId, String name, String animalType,
+    String breed, int age, String description)
+    + updatePet() : void
+    + getPetInformation() : String
+}
 
-Alice -> Bob: Another authentication Request
-Alice <-- Bob: another authentication Response
+class Availability {
+    - int AvailabilityId
+    - LocalDate startDate
+    - LocalDate endDate
+    - LocalTime startTime
+    - LocalTime endTime
+
+    + Availability(int availabilityId, LocalDate startDate,
+    LocalDate endDate, LocalTime startTime, LocalTime endTime)
+    + checkAvailability(LocalDate date) : boolean
+    + updateAvailability() : void
+}
+
+class Swipe {
+    - int swipeId
+    - boolean interested
+    - LocalDateTime swipeDate
+
+    + Swipe(int swipeId, boolean interested)
+    + createSwipe() : void
+    + checkMutualInterest() : boolean
+}
+
+class Match {
+    - int matchId
+    - LocalDateTime matchDate
+
+    + Match(int matchId)
+    + createMatch() : void
+    + removeMatch() : void
+}
+
+class Chat {
+- int chatId
+- LocalDateTime createdAt
++ Chat (int chatId)
++ sendMessage (User sender, String content) : void
++ getMessage() : ArrayList<Message>
+}
+
+class Message {
+- int messageId
+- String content
+- LocalDateTime sentAt
++ Message (int messageId, String content)
+}
+
+class SearchService {
+    - String petType
+    - String location
+    - LocalDate date
+    - LocalTime startTime
+    - LocalTime endTime
+    + filterPetSitters() : ArrayList<PetSitter>
+    + filterPets() : ArrayList<Pet>
+}
+
+
+
+User "1" -- "0..*" Pet : owns
+User "1" -- "0..*" Availability : has
+
+User "1" -- "0..*" Swipe : sends
+Swipe "0..*" --> "1" User : targets
+
+Match "0..*" -- "2" User : connects
+
+Match "1" -- "0..1" Chat : has
+Chat "1" -- "0..*" Message : contains
+
+User "1" -- "0..*" Message : sends
+
+SearchService ..> User : searches
+SearchService ..> Pet : filters
+SearchService ..> Availability : checks
+
 @enduml
