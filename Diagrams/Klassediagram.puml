@@ -85,7 +85,7 @@ class SearchService {
     - LocalDate date
     - LocalTime startTime
     - LocalTime endTime
-    + filterPetSitters() : ArrayList<PetSitter>
+    + filterPetSitters() : ArrayList<User>
     + filterPets() : ArrayList<Pet>
 }
 
