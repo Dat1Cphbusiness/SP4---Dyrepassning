@@ -1,0 +1,31 @@
+@startuml
+!pragma layout smetana
+title Dyrepasning - Domænemodel
+left to right direction
+hide methods
+
+class User {
+  username
+  password
+}
+class Pet {
+  name
+  species
+  race
+  age
+}
+class SitterProfile {
+  pricePerDay
+  species
+  description
+  area
+}
+class Availability {
+  fromDate
+  toDate
+}
+
+User "1" -- "0..*" Pet : ejer >
+User "1" -- "0..1" SitterProfile : tilbyder pasning >
+SitterProfile "1" -- "0..*" Availability : har ledig tid >
+@enduml

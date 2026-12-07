@@ -1,15 +1,30 @@
 @startuml
-'https://plantuml.com/sequence-diagram
+!pragma layout smetana
 
-autonumber
 
-== Initialization ==
+title Dyrepasning - Domænemodel
+left to right direction
+hide methods
 
-Alice -> Bob: Authentication Request
-Bob --> Alice: Authentication Response
+class User {
+  username
+  password
+  isSitter
+  acceptedSpecies
+}
+class Pet {
+  name
+  age
+  race
+  species
+}
+class Availability {
+  fromDate
+  toDate
+  Time
+  Price
+}
 
-== Repetition ==
-
-Alice -> Bob: Another authentication Request
-Alice <-- Bob: another authentication Response
+User "1" -- "0..*" Pet : ejer >
+User "1" -- "0..*" Availability : har ledig tid >
 @enduml

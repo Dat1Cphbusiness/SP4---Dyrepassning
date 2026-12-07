@@ -1,15 +1,71 @@
 @startuml
-'https://plantuml.com/sequence-diagram
+!pragma layout smetana
 
-autonumber
+title Dyrepasning - Klassediagram
+skinparam classAttributeIconSize 0
 
-== Initialization ==
+class User {
+  - username : String
+  - password : String
+  - pets : ArrayList<Pet>
+  - sitterProfile : SitterProfile
+  + checkPassword(pw : String) : boolean
+  + changePassword(newPw : String)
+  + addPet(p : Pet)
+  + becomeSitter(sp : SitterProfile)
+  + isSitter() : boolean
+}
+class Pet {
+  - name : String
+  - species : String
+  - race : String
+  - age : int
+}
+class SitterProfile {
+  - pricePerDay : double
+  - species : ArrayList<String>
+  - description : String
+  - area : String
+  - availabilities : ArrayList<Availability>
+  + canSit(species : String) : boolean
+  + isAvailable(from : LocalDate, to : LocalDate) : boolean
+}
+class Availability {
+  - fromDate : LocalDate
+  - toDate : LocalDate
+}
 
-Alice -> Bob: Authentication Request
-Bob --> Alice: Authentication Response
+class UserService {
+  - users : ArrayList<User>
+  + register(username : String, password : String) : User
+  + login(username : String, password : String) : User
+  + deleteUser(u : User)
+}
+class SearchService {
+  + findSitters(species : String) : ArrayList<User>
+  + filterByDate(sitters : ArrayList<User>, from : LocalDate, to : LocalDate) : ArrayList<User>
+}
+class FileIO {
+  + loadUsers() : ArrayList<User>
+  + saveUsers(users : ArrayList<User>)
+}
+class TextUI {
+  + showMenu()
+  + promptString(msg : String) : String
+  + promptInt(msg : String) : int
+}
+class Main {
+  + main(args : String[])
+}
 
-== Repetition ==
+User "1" *-- "0..*" Pet
+User "1" *-- "0..1" SitterProfile
+SitterProfile "1" *-- "0..*" Availability
 
-Alice -> Bob: Another authentication Request
-Alice <-- Bob: another authentication Response
+UserService --> User
+UserService --> FileIO
+SearchService --> User
+Main --> TextUI
+Main --> UserService
+Main --> SearchService
 @enduml
