@@ -1,111 +1,71 @@
 @startuml
-'https://plantuml.com/sequence-diagram
-title SP4 Klassediagram - Dyrepassning
+!pragma layout smetana
+
+title Dyrepasning - Klassediagram
+skinparam classAttributeIconSize 0
 
 class User {
-- int userId
-- String username
-- String password
-- String email
-- String name
-- String role
-
-+ User (int userId, String username, String password,
-String email, String name, String role)
-+ Login (String username, String password) : boolean
-+ Register(): void
-+ updateProfile() : void
-+ Swipe (User target, boolean interested) : void
+  - username : String
+  - password : String
+  - pets : ArrayList<Pet>
+  - sitterProfile : SitterProfile
+  + checkPassword(pw : String) : boolean
+  + changePassword(newPw : String)
+  + addPet(p : Pet)
+  + becomeSitter(sp : SitterProfile)
+  + isSitter() : boolean
 }
-
 class Pet {
- - int petId
-    - String name
-    - String animalType
-    - String breed
-    - int age
-    - String descriptionn
-
-    + Pet(int petId, String name, String animalType,
-    String breed, int age, String description)
-    + updatePet() : void
-    + getPetInformation() : String
+  - name : String
+  - species : String
+  - race : String
+  - age : int
 }
-
+class SitterProfile {
+  - pricePerDay : double
+  - species : ArrayList<String>
+  - description : String
+  - area : String
+  - availabilities : ArrayList<Availability>
+  + canSit(species : String) : boolean
+  + isAvailable(from : LocalDate, to : LocalDate) : boolean
+}
 class Availability {
-    - int AvailabilityId
-    - LocalDate startDate
-    - LocalDate endDate
-    - LocalTime startTime
-    - LocalTime endTime
-
-    + Availability(int availabilityId, LocalDate startDate,
-    LocalDate endDate, LocalTime startTime, LocalTime endTime)
-    + checkAvailability(LocalDate date) : boolean
-    + updateAvailability() : void
+  - fromDate : LocalDate
+  - toDate : LocalDate
 }
 
-class Swipe {
-    - int swipeId
-    - boolean interested
-    - LocalDateTime swipeDate
-
-    + Swipe(int swipeId, boolean interested)
-    + createSwipe() : void
-    + checkMutualInterest() : boolean
+class UserService {
+  - users : ArrayList<User>
+  + register(username : String, password : String) : User
+  + login(username : String, password : String) : User
+  + deleteUser(u : User)
 }
-
-class Match {
-    - int matchId
-    - LocalDateTime matchDate
-
-    + Match(int matchId)
-    + createMatch() : void
-    + removeMatch() : void
-}
-
-class Chat {
-- int chatId
-- LocalDateTime createdAt
-+ Chat (int chatId)
-+ sendMessage (User sender, String content) : void
-+ getMessage() : ArrayList<Message>
-}
-
-class Message {
-- int messageId
-- String content
-- LocalDateTime sentAt
-+ Message (int messageId, String content)
-}
-
 class SearchService {
-    - String petType
-    - String location
-    - LocalDate date
-    - LocalTime startTime
-    - LocalTime endTime
-    + filterPetSitters() : ArrayList<User>
-    + filterPets() : ArrayList<Pet>
+  + findSitters(species : String) : ArrayList<User>
+  + filterByDate(sitters : ArrayList<User>, from : LocalDate, to : LocalDate) : ArrayList<User>
+}
+class FileIO {
+  + loadUsers() : ArrayList<User>
+  + saveUsers(users : ArrayList<User>)
+}
+class TextUI {
+  + showMenu()
+  + promptString(msg : String) : String
+  + promptInt(msg : String) : int
+}
+class Main {
+  + main(args : String[])
 }
 
+User "1" *-- "0..*" Pet
+User "1" *-- "0..1" SitterProfile
+SitterProfile "1" *-- "0..*" Availability
 
-
-User "1" -- "0..*" Pet : owns
-User "1" -- "0..*" Availability : hass
-
-User "1" -- "0..*" Swipe : sends
-Swipe "0..*" --> "1" User : targets
-
-Match "0..*" -- "2" User : connects
-
-Match "1" -- "0..1" Chat : has
-Chat "1" -- "0..*" Message : contains
-
-User "1" -- "0..*" Message : sends
-
-User ..> SearchService : searches
-SearchService ..> Pet : filters
-SearchService ..> Availability : checks
-
+UserService --> User
+UserService --> FileIO
+SearchService --> User
+Main --> TextUI
+Main --> UserService
+Main --> SearchService
 @enduml

@@ -1,0 +1,33 @@
+
+@startuml
+!pragma layout smetana
+title Dyrepasning - Use case diagram
+left to right direction
+
+actor "Bruger" as User
+
+rectangle "Dyrepasning-app" {
+  usecase "Registrer bruger" as UC1
+  usecase "Log ind" as UC2
+  usecase "Skift adgangskode" as UC3
+  usecase "Slet konto" as UC4
+  usecase "Administrer kæledyr\n(opret, ændr, slet, se)" as UC5
+  usecase "Opret passerprofil\n(pris, dyrearter, beskrivelse,\nområde, ledige datoer)" as UC6
+  usecase "Søg og filtrer dyrepassere\n(dyreart, tid)" as UC7
+  usecase "Book dyrepasser" as UC8
+}
+
+User -- UC1
+User -- UC2
+User -- UC3
+User -- UC4
+User -- UC5
+User -- UC6
+User -- UC7
+User -- UC8
+
+note right of User
+  En bruger kan både være dyreejer
+  (UC5, UC7, UC8) og dyrepasser (UC6)
+end note
+@enduml
