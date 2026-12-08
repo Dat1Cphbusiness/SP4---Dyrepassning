@@ -7,7 +7,7 @@ actor "Dyreejer" as Owner
 actor "Dyrepasser" as Sitter
 
 rectangle "Dyrepasning-app" {
-  usecase "Registrer / log ind" as UC1
+  usecase "Registrerr / log ind" as UC1
   usecase "Opret dyr" as UC2
   usecase "Opret passerprofil\nog tilgængelighed" as UC3
   usecase "Søg og filtrer" as UC4

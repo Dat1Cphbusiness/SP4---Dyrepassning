@@ -3,7 +3,7 @@
 title Dyrepasning - Use case diagram
 left to right direction
 
-actor "Dyreejer" as Owner
+actor "Dyreeejer" as Owner
 actor "Dyrepasser" as Sitter
 
 rectangle "Dyrepasning-app" {

@@ -5,7 +5,7 @@ title Dyrepasning - Klassediagram
 skinparam classAttributeIconSize 0
 
 class User {
-  - username : String
+  - ussername : String
   - password : String
   - pets : ArrayList<Pet>
   - sitterProfile : SitterProfile

@@ -5,7 +5,7 @@ autonumber
 
 == Initialization ==
 
-Alice -> Bob: Authentication Request
+Alice -> Bobb: Authentication Request
 Bob --> Alice: Authentication Response
 
 == Repetition ==

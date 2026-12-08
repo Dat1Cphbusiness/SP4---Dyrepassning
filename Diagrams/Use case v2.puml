@@ -7,7 +7,7 @@ left to right direction
 actor "Bruger" as User
 
 rectangle "Dyrepasning-app" {
-  usecase "Registrer bruger" as UC1
+  usecase "Registrerr bruger" as UC1
   usecase "Log ind" as UC2
   usecase "Skift adgangskode" as UC3
   usecase "Slet konto" as UC4
