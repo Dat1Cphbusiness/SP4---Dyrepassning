@@ -18,6 +18,7 @@ class User {
   + isSitter() : boolean
 }
 class Pet {
+ - Owner: String
   - name : String
   - species : String
   - race : String
