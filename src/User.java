@@ -64,6 +64,10 @@ public class User {
         return sitterProfile;
     }
 
+    public String getPasswordForFile() {
+        return password;
+    }
+
 
 
 
