@@ -24,8 +24,16 @@ class Availability {
   fromDate
   toDate
 }
+class Booking {
+Owner
+Sitter
+Pets
+From Date to Date
+Price
+}
 
 User "1" -- "0..*" Pet : ejer >
 User "1" -- "0..1" SitterProfile : tilbyder pasning >
 SitterProfile "1" -- "0..*" Availability : har ledig tid >
+Booking -- SitterProfile
 @enduml
