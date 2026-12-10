@@ -13,7 +13,7 @@ public class TextUI {
 
     public TextUI(UserLogic userLogic, SearchLogic searchLogic, BookingLogic bookingLogic,
                   FileIO fileIO) {
-        this.scanner = new scanner(System.in);
+        this.scanner = new Scanner(System.in);
         this.userLogic = userLogic;
         this.searchLogic = searchLogic;
         this.bookingLogic = bookingLogic;
@@ -320,7 +320,7 @@ public class TextUI {
             return;
         }
 
-        sitters = searchlogic.filterByDate(sitters, from, to);
+        sitters = searchLogic.filterByDate(sitters, from, to);
 
         if (sitters.isEmpty()) {
             System.out.println("Ingen dyrepassere blev fundet.");
@@ -350,7 +350,7 @@ public class TextUI {
 
         String species = promptString("Hvilken dyreart skal passes? ");
 
-        ArrayList<User> sitters = searchlogic.findSitters(
+        ArrayList<User> sitters = searchLogic.findSitters(
                 userLogic.getUsers(), species
         );
 
@@ -418,7 +418,7 @@ public class TextUI {
             }
         }
 
-        Booking booking = bookingService.createBooking(
+        Booking booking = bookingLogic.createBooking(
                 currentUser, sitter, selectedPets, from, to
         );
 
