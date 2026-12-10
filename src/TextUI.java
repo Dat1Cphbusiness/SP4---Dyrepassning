@@ -5,18 +5,18 @@ import java.util.Scanner;
 public class TextUI {
 
     private Scanner scanner;
-    private UserService userService;
-    private SearchService searchService;
-    private BookingService bookingService;
+    private UserLogic userLogic;
+    private SearchLogic searchLogic;
+    private BookingLogic bookingLogic;
     private FileIO fileIO;
     private User currentUser;
 
-    public TextUI(UserService userService, SearchService searchService, BookingService bookingService,
+    public TextUI(UserLogic userLogic, SearchLogic searchLogic, BookingLogic bookingLogic,
                   FileIO fileIO) {
         this.scanner = new scanner(System.in);
-        this.userService = userService;
-        this.searchService = searchService;
-        this.bookingService = bookingService;
+        this.userLogic = userLogic;
+        this.searchLogic = searchLogic;
+        this.bookingLogic = bookingLogic;
         this.fileIO = fileIO;
     }
 
@@ -40,7 +40,7 @@ public class TextUI {
                     loginMenu();
                     break;
                 case 0:
-                    fileIO.saveUsers(userService.getUsers());
+                    fileIO.saveUsers(userLogic.getUsers());
                     running = false;
                     System.out.println("Programmet afsluttes.");
                     break;
@@ -56,10 +56,10 @@ public class TextUI {
         String username = promptString("Brugernavn: ");
         String password = promptString("Adgangskode: ");
 
-        User user = userService.register(username, password);
+        User user = userLogic.register(username, password);
 
         if (user != null) {
-            fileIO.saveUsers(userService.getUsers());
+            fileIO.saveUsers(userLogic.getUsers());
             System.out.println("Din konto er oprettet!");
         } else {
             System.out.println("Brugeren kunne ikke oprettes.");
@@ -73,7 +73,7 @@ public class TextUI {
         String username = promptString("Brugername: ");
         String password = promptString("Adgangskode: ");
 
-        currentUser = userService.login(username, password);
+        currentUser = userLogic.login(username, password);
 
         if(currentUser != null) {
             System.out.println("Velkommen, " + currentUser.getUsername() + "!");
@@ -129,7 +129,7 @@ public class TextUI {
                 default:
                     System.out.println("Ugyldigt valg.");
             }
-            fileIO.saveUsers(userService.getUsers());
+            fileIO.saveUsers(userLogic.getUsers());
         }
     }
 
@@ -308,8 +308,8 @@ public class TextUI {
                 "Hvilken dyreart søger du passer til? "
         );
 
-        ArrayList<User> sitters = searchService.findSitters(
-                userService.getUsers(), species
+        ArrayList<User> sitters = searchLogic.findSitters(
+                userLogic.getUsers(), species
         );
 
         LocalDate from = promptDate("Pasning fra (yyyy-MM-dd): ");
@@ -320,7 +320,7 @@ public class TextUI {
             return;
         }
 
-        sitters = searchService.filterByDate(sitters, from, to);
+        sitters = searchlogic.filterByDate(sitters, from, to);
 
         if (sitters.isEmpty()) {
             System.out.println("Ingen dyrepassere blev fundet.");
@@ -350,8 +350,8 @@ public class TextUI {
 
         String species = promptString("Hvilken dyreart skal passes? ");
 
-        ArrayList<User> sitters = searchService.findSitters(
-                userService.getUsers(), species
+        ArrayList<User> sitters = searchlogic.findSitters(
+                userLogic.getUsers(), species
         );
 
         LocalDate from = promptDate("Pasning fra (yyyy-MM-dd): ");
@@ -362,7 +362,7 @@ public class TextUI {
             return;
         }
 
-        sitters = searchService.filterByDate(sitters, from, to);
+        sitters = searchLogic.filterByDate(sitters, from, to);
 
         if (sitters.isEmpty()) {
             System.out.println("Ingen ledige dyrepassere blev fundet.");
@@ -449,7 +449,7 @@ public class TextUI {
         );
 
         if (confirmation.equalsIgnoreCase("ja")) {
-            userService.deleteUser(currentUser);
+            userLogic.deleteUser(currentUser);
             currentUser = null;
 
             System.out.println("Din konto er slettet.");
