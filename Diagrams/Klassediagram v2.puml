@@ -48,17 +48,17 @@ class Booking {
   - totalPrice : double
 }
 
-class UserService {
+class UserLogic {
   - users : ArrayList<User>
   + register(username : String, password : String) : User
   + login(username : String, password : String) : User
   + deleteUser(u : User)
 }
-class SearchService {
+class SearchLogic {
   + findSitters(species : String) : ArrayList<User>
   + filterByDate(sitters : ArrayList<User>, from : LocalDate, to : LocalDate) : ArrayList<User>
 }
-class BookingService {
+class BookingLogic {
   + createBooking(owner : User, sitter : User, pets : ArrayList<Pet>, from : LocalDate, to : LocalDate) : Booking
 }
 class FileIO {
@@ -82,12 +82,12 @@ Booking "*" --> "1..*" Pet
 Booking "*" --> "1" User : owner
 Booking "*" --> "1" User : sitter
 
-UserService --> User
-UserService --> FileIO
-SearchService --> User
-BookingService --> Booking
+UserLogic --> User
+UserLogic --> FileIO
+SearchLogic --> User
+BookingLogic --> Booking
 Main --> TextUI
-Main --> UserService
-Main --> SearchService
-Main --> BookingService
+Main --> UserLogic
+Main --> SearchLogic
+Main --> BookingLogic
 @enduml
