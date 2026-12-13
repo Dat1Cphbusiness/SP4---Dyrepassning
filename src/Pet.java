@@ -1,15 +1,25 @@
 public class Pet {
 
+    private String owner;
     private String name;
     private String species;
     private String race;
     private int age;
 
-    public Pet(String name, String species, String race, int age) {
+    public Pet(String Owner, String name, String species, String race, int age) {
+        this.owner = owner;
         this.name = name;
         this.species = species;
         this.race = race;
         this.age = age;
+    }
+
+    public String getOwner() {
+        return owner;
+    }
+
+    public void setOwner(String owner) {
+        this.owner = owner;
     }
 
     public String getName() {
