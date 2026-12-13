@@ -4,8 +4,8 @@ public class UserLogic {
 
     private ArrayList<User> users;
 
-    public UserLogic() {
-        users = new ArrayList<>();
+    public UserLogic(ArrayList<User> users) {
+        this.users = new ArrayList<>();
     }
 
     public ArrayList<User> getUsers() {
@@ -40,4 +40,6 @@ public class UserLogic {
     public void deleteUser(User u) {
         users.remove(u);
     }
+
+
 }

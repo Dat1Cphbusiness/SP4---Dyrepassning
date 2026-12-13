@@ -11,8 +11,7 @@ public class TextUI {
     private FileIO fileIO;
     private User currentUser;
 
-    public TextUI(UserLogic userLogic, SearchLogic searchLogic, BookingLogic bookingLogic,
-                  FileIO fileIO) {
+    public TextUI() {
         this.scanner = new Scanner(System.in);
         this.userLogic = userLogic;
         this.searchLogic = searchLogic;
@@ -277,12 +276,12 @@ public class TextUI {
         String description = promptString("Beskrivelse: ");
         String area = promptString("Område: ");
 
-        SitterProfile =
-                new SitterProfile(price, species, description, area);
+        SitterProfile SitterProfile = new SitterProfile(price, species, description, area);
 
+        SitterProfile profile;
         currentUser.becomeSitter(profile);
 
-        System.out.println("Din passprofil er oprettet");
+        System.out.println("Din passerprofil er oprettet");
     }
 
     private void addAvailbility() {
@@ -439,7 +438,7 @@ public class TextUI {
     private void changePassword() {
         String newPassword = promptString("Indtast ny adgangskode: ");
 
-        if (userService.changePassword(currentUser, newPassword)) {
+        if (userLogic.getUsers(currentUser, newPassword)) {
             System.out.println("Din adgangskode er ændret.");
         } else {
             System.out.println("Adgangskoden må ikke være tom.");

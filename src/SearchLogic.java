@@ -4,6 +4,10 @@ import java.util.ArrayList;
 public class SearchLogic {
 
 
+    public SearchLogic(UserLogic userLogic) {
+
+    }
+
     public ArrayList<User> findSitters(ArrayList<User> users, String species) {
         ArrayList<User> result = new ArrayList<>();
 
