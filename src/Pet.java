@@ -14,6 +14,13 @@ public class Pet {
         this.age = age;
     }
 
+    public Pet(String Owner, String name, String species, int age) {
+        this.owner = owner;
+        this.name = name;
+        this.species = species;
+        this.age = age;
+    }
+
     public String getOwner() {
         return owner;
     }
