@@ -4,11 +4,15 @@ import java.util.ArrayList;
 
 public class FileIO {
 
-    private static final String USER_FILE = "User.Csv";
-    private static final String PET_FILE = "Pet.csv";
-    private static final String SITTER_FILE = "Sitters.csv";
-    private static final String AVAILABILITY_FILE = "Availability.csv";
-    private static final String BOOKING_FILE = "Bookings.csv";
+
+    private static final String DATA_DIR = "doc/";
+
+    private static final String USER_FILE = DATA_DIR + "User.csv";
+    private static final String PET_FILE = DATA_DIR + "Pet.csv";
+    private static final String SITTER_FILE = DATA_DIR + "Sitters.csv";
+    private static final String AVAILABILITY_FILE = DATA_DIR + "Availability.csv";
+    private static final String BOOKING_FILE = DATA_DIR + "Bookings.csv";
+
 
     public ArrayList<User> loadUsers() {
         ArrayList<User> users = new ArrayList<>();
@@ -166,7 +170,9 @@ public class FileIO {
     }
 
     public void saveUsers(ArrayList<User> users) {
+            new File(DATA_DIR).mkdirs();
 
+            // ... resten som før
         // Gem brugere.
         try (PrintWriter writer = new PrintWriter(new FileWriter(USER_FILE))) {
             writer.println("username;password");
