@@ -6,7 +6,7 @@ public class Pet {
     private String race;
     private int age;
 
-    public Pet(String Owner, String name, String species, String race, int age) {
+    public Pet(String owner, String name, String species, String race, int age) {
         this.owner = owner;
         this.name = name;
         this.species = species;
@@ -14,57 +14,23 @@ public class Pet {
         this.age = age;
     }
 
-    public Pet(String Owner, String name, String species, int age) {
-        this.owner = owner;
-        this.name = name;
-        this.species = species;
-        this.age = age;
-    }
+    public String getOwner() { return owner; }
+    public void setOwner(String owner) { this.owner = owner; }
 
-    public String getOwner() {
-        return owner;
-    }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
 
-    public void setOwner(String owner) {
-        this.owner = owner;
-    }
+    public String getSpecies() { return species; }
+    public void setSpecies(String species) { this.species = species; }
 
-    public String getName() {
-        return name;
-    }
+    public String getRace() { return race; }
+    public void setRace(String race) { this.race = race; }
 
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getSpecies() {
-        return species;
-    }
-
-    public void setSpecies(String species) {
-        this.species = species;
-    }
-
-    public String getRace () {
-        return race;
-    }
-
-    public void setRace(String race) {
-        this.race = race;
-    }
-
-    public int getAge () {
-        return age;
-    }
-
-    public void setAge(int age) {
-        this.age = age;
-    }
+    public int getAge() { return age; }
+    public void setAge(int age) { this.age = age; }
 
     @Override
     public String toString() {
         return name + " (" + species + ", " + race + ", " + age + " år)";
     }
-
-
 }

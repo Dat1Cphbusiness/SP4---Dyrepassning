@@ -3,7 +3,16 @@ import java.util.ArrayList;
 
 public class BookingLogic {
 
-    public Booking createBooking(User owner, User sitter, ArrayList<Pet> pets, LocalDate from, LocalDate to) {
+    public Booking createBooking(User owner, User sitter, ArrayList<Pet> pets,
+                                 LocalDate from, LocalDate to) {
+        if (owner == sitter) {
+            return null;                       // man kan ikke booke sig selv
+        }
+
+        if (pets == null || pets.isEmpty()) {
+            return null;                       // mindst ét dyr
+        }
+
         if (!sitter.isSitter()) {
             return null;
         }
@@ -14,6 +23,12 @@ public class BookingLogic {
 
         SitterProfile profile = sitter.getSitterProfile();
 
+        for (Pet p : pets) {
+            if (!profile.canSit(p.getSpecies())) {
+                return null;                   // passeren tager ikke den dyreart
+            }
+        }
+
         if (!profile.isAvailable(from, to)) {
             return null;
         }
@@ -22,7 +37,6 @@ public class BookingLogic {
         double totalPrice = profile.getPricePerDay() * days;
 
         Booking booking = new Booking(owner, sitter, pets, from, to, totalPrice);
-
         profile.addBooking(booking);
 
         return booking;

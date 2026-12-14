@@ -51,8 +51,4 @@ public class UserLogic {
         users.remove(u);
     }
 
-
-    public boolean getUsers(User currentUser, String newPassword) {
-        return currentUser.isSitter();
-    }
 }

@@ -22,8 +22,9 @@ public class FileIO {
             while ((line = reader.readLine()) != null) {
                 String[] data = line.split(";");
 
-                if (data.length > 2 && !data[0].isBlank()) {
+                if (data.length >= 2 && !data[0].isBlank()) {
                     users.add(new User(data[0].trim(), data[1].trim()));
+
                 }
             }
         } catch (IOException e) {
@@ -44,12 +45,12 @@ public class FileIO {
 
                     if (owner != null) {
                         Pet pet = new Pet(
-                                data[1].trim(),
-                                data[2].trim(),
-                                data[3].trim(),
-                                Integer.parseInt(data[4].trim())
+                                data[0].trim(),                   // owner
+                                data[1].trim(),                   // name
+                                data[2].trim(),                   // species
+                                data[3].trim(),                   // race
+                                Integer.parseInt(data[4].trim())  // age
                         );
-
                         owner.addPet(pet);
                     }
                 }

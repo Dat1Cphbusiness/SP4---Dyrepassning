@@ -11,7 +11,8 @@ public class TextUI {
     private FileIO fileIO;
     private User currentUser;
 
-    public TextUI() {
+
+    public TextUI(UserLogic userLogic, SearchLogic searchLogic, BookingLogic bookingLogic, FileIO fileIO) {
         this.scanner = new Scanner(System.in);
         this.userLogic = userLogic;
         this.searchLogic = searchLogic;
@@ -85,20 +86,20 @@ public class TextUI {
     private void userMenu() {
         boolean loggedIn = true;
 
-        while(loggedIn && currentUser != null) {
+        while (loggedIn && currentUser != null) {
             System.out.println("\n===== BRUGERMENU =====");
             System.out.println("1. Administrer kæledyr");
             System.out.println("2. Opret passerprofil");
-            System.out.println("3. Tilføj ledige dyrepassere");
+            System.out.println("3. Tilføj ledige perioder");
             System.out.println("4. Søg efter dyrepassere");
-            System.out.println("5. Book dyepasser");
+            System.out.println("5. Book dyrepasser");
             System.out.println("6. Skift adgangskode");
             System.out.println("7. Slet konto");
-            System.out.println("Vælg: ");
+            System.out.println("8. Log ud");
 
-            int choice = promptInt("");
+            int choice = promptInt("Vælg: ");
 
-            switch(choice){
+            switch (choice) {
                 case 1:
                     petMenu();
                     break;
@@ -119,7 +120,7 @@ public class TextUI {
                     break;
                 case 7:
                     deleteAccount();
-                    loggedIn = false;
+                    loggedIn = (currentUser != null);
                     break;
                 case 8:
                     currentUser = null;
@@ -168,7 +169,6 @@ public class TextUI {
     }
 
     private void addPet() {
-        String owner = promptString("Kæledyrets ejer");
         String name = promptString("Kæledyrets navn: ");
         String species = promptString("Dyreart: ");
         String race = promptString("Race: ");
@@ -178,7 +178,7 @@ public class TextUI {
             System.out.println("Alderen må ikke være negativ.");
             return;
         }
-        currentUser.addPet(new Pet(owner, name, species, race, age));
+        currentUser.addPet(new Pet(currentUser.getUsername(), name, species, race, age));
         System.out.println("Kæledyret er oprettet");
     }
 
@@ -274,9 +274,8 @@ public class TextUI {
         String description = promptString("Beskrivelse: ");
         String area = promptString("Område: ");
 
-        SitterProfile SitterProfile = new SitterProfile(price, species, description, area);
 
-        SitterProfile profile = null;
+        SitterProfile profile = new SitterProfile(price, species, description, area);
         currentUser.becomeSitter(profile);
 
         System.out.println("Din passerprofil er oprettet");
@@ -436,7 +435,7 @@ public class TextUI {
     private void changePassword() {
         String newPassword = promptString("Indtast ny adgangskode: ");
 
-        if (userLogic.getUsers(currentUser, newPassword)) {
+        if (userLogic.changePassword(currentUser, newPassword)) {
             System.out.println("Din adgangskode er ændret.");
         } else {
             System.out.println("Adgangskoden må ikke være tom.");
