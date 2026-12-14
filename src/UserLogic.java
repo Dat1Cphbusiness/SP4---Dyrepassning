@@ -5,7 +5,7 @@ public class UserLogic {
     private ArrayList<User> users;
 
     public UserLogic(ArrayList<User> users) {
-        this.users = new ArrayList<>();
+        this.users = users;
     }
 
     public ArrayList<User> getUsers() {
@@ -35,6 +35,16 @@ public class UserLogic {
             }
         }
         return null;
+    }
+
+    public boolean changePassword(User user, String newPassword) {
+
+        if (newPassword == null || newPassword.isBlank()) {
+            return false;
+        }
+
+        user.changePassword(newPassword);
+        return true;
     }
 
     public void deleteUser(User u) {
