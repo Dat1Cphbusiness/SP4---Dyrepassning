@@ -1,32 +1,21 @@
+import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Scanner;
 
 public class Main {
+    private static final TextUI ui = new TextUI();
+    private static final FileIO io = new FileIO();
+    private static UserLogic userLogic;
+    private static SearchLogic searchLogic;
+    private static BookingLogic bookingLogic;
 
-    public void main (String[] args) {
+    public static void main(String[] args) {
+        ArrayList<User> users = io.loadUsers();
+        userLogic = new UserLogic(users);
+        searchLogic = new SearchLogic(userLogic);
+        bookingLogic = new BookingLogic();
 
-            TextUI ui = new TextUI();
-            FileIO io = new FileIO();
-            ArrayList<User> users = io.loadUsers();
-            UserLogic UserLogic = new UserLogic(users);
-            SearchLogic searchLogic = new SearchLogic(UserLogic);
-            BookingLogic bookingLogic = new BookingLogic();
-
-// indlæs CSV filerne
-
-
-
-
-
-            // ... menuerne kommer herefter
-
-
-
-        }
-
+        System.out.println("Indlæste " + users.size() + " brugere.".replace("brugere", "brugere"));
     }
 
-
-
+}
 

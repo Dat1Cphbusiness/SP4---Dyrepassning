@@ -42,4 +42,7 @@ public class UserLogic {
     }
 
 
+    public boolean getUsers(User currentUser, String newPassword) {
+        return currentUser.isSitter();
+    }
 }

@@ -171,6 +171,7 @@ public class TextUI {
     }
 
     private void addPet() {
+        String owner = promptString("Kæledyrets ejer");
         String name = promptString("Kæledyrets navn: ");
         String species = promptString("Dyreart: ");
         String race = promptString("Race: ");
@@ -180,7 +181,7 @@ public class TextUI {
             System.out.println("Alderen må ikke være negativ.");
             return;
         }
-        currentUser.addPet(new Pet(name, species, race, age));
+        currentUser.addPet(new Pet(owner, name, species, race, age));
         System.out.println("Kæledyret er oprettet");
     }
 
@@ -278,7 +279,7 @@ public class TextUI {
 
         SitterProfile SitterProfile = new SitterProfile(price, species, description, area);
 
-        SitterProfile profile;
+        SitterProfile profile = null;
         currentUser.becomeSitter(profile);
 
         System.out.println("Din passerprofil er oprettet");
