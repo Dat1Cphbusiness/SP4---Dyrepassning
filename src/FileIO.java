@@ -8,6 +8,7 @@ public class FileIO {
     private static final String PET_FILE = "Pet.csv";
     private static final String SITTER_FILE = "Sitters.csv";
     private static final String AVAILABILITY_FILE = "Availability.csv";
+    private static final String BOOKING_FILE = "Bookings.csv";
 
     public ArrayList<User> loadUsers() {
         ArrayList<User> users = new ArrayList<>();
@@ -119,7 +120,49 @@ public class FileIO {
             System.out.println("Availability.csv blev ikke fundet.");
         }
 
+        // indlæs bookinger
+        try (BufferedReader reader = new BufferedReader(
+                new FileReader(BOOKING_FILE))) {
+
+            String line;
+            reader.readLine();
+
+            while ((line = reader.readLine()) != null) {
+                String[] data = line.split(";", -1);
+
+                if (data.length >= 6) {
+                    User owner = findUser(users, data[0].trim());
+                    User sitter = findUser(users, data[1].trim());
+
+                    if (owner != null && sitter != null && sitter.isSitter()) {
+                        ArrayList<Pet> pets = new ArrayList<>();
+
+                        for (String petName : data[2].split(",")) {
+                            Pet pet = findPet(owner, petName.trim());
+                            if (pet != null) {
+                                pets.add(pet);
+                            }
+                        }
+
+                        Booking booking = new Booking(
+                                owner,
+                                sitter,
+                                pets,
+                                LocalDate.parse(data[3].trim()),
+                                LocalDate.parse(data[4].trim()),
+                                Double.parseDouble(data[5].trim())
+                        );
+
+                        sitter.getSitterProfile().addBooking(booking);
+                    }
+                }
+            }
+        } catch (IOException | RuntimeException e) {
+            System.out.println("Bookings.csv blev ikke fundet eller kunne ikke indlæses.");
+        }
+
         return users;
+
     }
 
     public void saveUsers(ArrayList<User> users) {
@@ -189,15 +232,52 @@ public class FileIO {
         } catch (IOException e) {
             System.out.println("Kunne ikke gemme Availability.csv");
         }
+
+        // Gem bookinger
+        try (PrintWriter writer = new PrintWriter(new FileWriter(BOOKING_FILE))) {
+            writer.println("owner;sitter;pets;fromDate;toDate;totalPrice");
+
+            for (User user : users) {
+                if (user.isSitter()) {
+                    for (Booking booking : user.getSitterProfile().getBookings()) {
+
+                        ArrayList<String> petNames = new ArrayList<>();
+                        for (Pet pet : booking.getPets()) {
+                            petNames.add(pet.getName());
+                        }
+
+                        writer.println(booking.getOwner().getUsername() + ";"
+                                + booking.getSitter().getUsername() + ";"
+                                + String.join(",", petNames) + ";"
+                                + booking.getFromDate() + ";"
+                                + booking.getToDate() + ";"
+                                + booking.getTotalPrice());
+                    }
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("Kunne ikke gemme Bookings.csv");
+        }
+
+
     }
 
-    private User findUser(ArrayList<User> users, String username){
+    private User findUser(ArrayList<User> users, String username) {
         for (User user : users) {
-            if(user.getUsername().equalsIgnoreCase(username)) {
+            if (user.getUsername().equalsIgnoreCase(username)) {
                 return user;
             }
         }
 
+        return null;
+    }
+
+    private Pet findPet(User owner, String petName) {
+        for (Pet pet : owner.getPets()) {
+            if (pet.getName().equalsIgnoreCase(petName)) {
+                return pet;
+            }
+        }
         return null;
     }
 }
