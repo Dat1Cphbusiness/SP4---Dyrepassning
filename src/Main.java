@@ -29,7 +29,4 @@ public class Main {
 
 
 
-// Lav Main
-// Præsentation skal der være styr på
-// GUI??
-// RET FEJL og finpuds
+
