@@ -58,10 +58,15 @@ public class SwipeUI {
             return null;
         }
 
-        try {
-            SwingUtilities.invokeAndWait(this::buildAndShow);
-        } catch (InvocationTargetException | InterruptedException e) {
-            System.out.println("Kunne ikke åbne swipe-vinduet: " + e.getMessage());
+        // Fra GUI'en kaldes vi allerede på Swing-tråden; fra konsollen skal vi derover
+        if (SwingUtilities.isEventDispatchThread()) {
+            buildAndShow();
+        } else {
+            try {
+                SwingUtilities.invokeAndWait(this::buildAndShow);
+            } catch (InvocationTargetException | InterruptedException e) {
+                System.out.println("Kunne ikke åbne swipe-vinduet: " + e.getMessage());
+            }
         }
 
         return booking;
