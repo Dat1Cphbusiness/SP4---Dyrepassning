@@ -7,7 +7,7 @@ public class FileIO {
 
     private static final String DATA_DIR = "doc/";
 
-    private static final String USER_FILE = DATA_DIR + "User.csv";
+    private static final String USER_FILE = DATA_DIR + "User.csv"; //eksempel: "doc/User.csv"
     private static final String PET_FILE = DATA_DIR + "Pet.csv";
     private static final String SITTER_FILE = DATA_DIR + "Sitters.csv";
     private static final String AVAILABILITY_FILE = DATA_DIR + "Availability.csv";
