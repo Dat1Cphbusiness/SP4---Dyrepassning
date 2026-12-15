@@ -83,55 +83,6 @@ public class TextUI {
         }
     }
 
-    private void userMenu() {
-        boolean loggedIn = true;
-
-        while (loggedIn && currentUser != null) {
-            System.out.println("\n===== BRUGERMENU =====");
-            System.out.println("1. Administrer kæledyr");
-            System.out.println("2. Opret passerprofil");
-            System.out.println("3. Tilføj ledige perioder");
-            System.out.println("4. Søg efter dyrepassere");
-            System.out.println("5. Book dyrepasser");
-            System.out.println("6. Skift adgangskode");
-            System.out.println("7. Slet konto");
-            System.out.println("8. Log ud");
-
-            int choice = promptInt("Vælg: ");
-
-            switch (choice) {
-                case 1:
-                    petMenu();
-                    break;
-                case 2:
-                    createSitterProfile();
-                    break;
-                case 3:
-                    addAvailbility();
-                    break;
-                case 4:
-                    searchSitters();
-                    break;
-                case 5:
-                    createBooking();
-                    break;
-                case 6:
-                    changePassword();
-                    break;
-                case 7:
-                    deleteAccount();
-                    loggedIn = (currentUser != null);
-                    break;
-                case 8:
-                    currentUser = null;
-                    loggedIn = false;
-                    break;
-                default:
-                    System.out.println("Ugyldigt valg.");
-            }
-            fileIO.saveUsers(userLogic.getUsers());
-        }
-    }
 
     private void petMenu() {
         boolean running = true;
@@ -495,5 +446,157 @@ public class TextUI {
             return null;
         }
     }
+
+    // ============================================================
+// Disse to metoder skal ind i TextUI.java.
+// 1) Erstat din eksisterende userMenu() med den herunder.
+// 2) Indsæt swipeSitters() et sted i klassen (fx lige efter createBooking()).
+// ============================================================
+
+    private void userMenu() {
+        boolean loggedIn = true;
+
+        while (loggedIn && currentUser != null) {
+            System.out.println("\n===== BRUGERMENU =====");
+            System.out.println("1. Administrer kæledyr");
+            System.out.println("2. Opret passerprofil");
+            System.out.println("3. Tilføj ledige perioder");
+            System.out.println("4. Søg efter dyrepassere");
+            System.out.println("5. Swipe efter dyrepasser (X = nej, Y = ja)");
+            System.out.println("6. Book dyrepasser fra liste");
+            System.out.println("7. Skift adgangskode");
+            System.out.println("8. Slet konto");
+            System.out.println("9. Log ud");
+
+            int choice = promptInt("Vælg: ");
+
+            switch (choice) {
+                case 1:
+                    petMenu();
+                    break;
+                case 2:
+                    createSitterProfile();
+                    break;
+                case 3:
+                    addAvailbility();
+                    break;
+                case 4:
+                    searchSitters();
+                    break;
+                case 5:
+                    swipeSitters();
+                    break;
+                case 6:
+                    createBooking();
+                    break;
+                case 7:
+                    changePassword();
+                    break;
+                case 8:
+                    deleteAccount();
+                    loggedIn = (currentUser != null);
+                    break;
+                case 9:
+                    currentUser = null;
+                    loggedIn = false;
+                    break;
+                default:
+                    System.out.println("Ugyldigt valg.");
+            }
+            fileIO.saveUsers(userLogic.getUsers());
+        }
+    }
+
+    private void swipeSitters() {
+        if (currentUser.getPets().isEmpty()) {
+            System.out.println("Du skal have mindst ét kæledyr for at booke.");
+            return;
+        }
+
+        // 1) Vælg kæledyr
+        showPets();
+
+        ArrayList<Pet> selectedPets = new ArrayList<>();
+
+        System.out.println("Vælg kæledyr ét ad gangen.");
+        System.out.println("Skriv 0, når du er færdig.");
+
+        while (true) {
+            int petIndex = promptInt("Kæledyrets nummer: ");
+
+            if (petIndex == 0) {
+                break;
+            }
+
+            if (petIndex < 1 || petIndex > currentUser.getPets().size()) {
+                System.out.println("Ugyldigt valg.");
+                continue;
+            }
+
+            Pet pet = currentUser.getPets().get(petIndex - 1);
+
+            if (!selectedPets.contains(pet)) {
+                selectedPets.add(pet);
+            }
+        }
+
+        if (selectedPets.isEmpty()) {
+            System.out.println("Du skal vælge mindst ét kæledyr.");
+            return;
+        }
+
+        // 2) Vælg periode
+        LocalDate from = promptDate("Pasning fra (yyyy-MM-dd): ");
+        LocalDate to = promptDate("Pasning til (yyyy-MM-dd): ");
+
+        if (from == null || to == null || from.isAfter(to)) {
+            System.out.println("Datoerne er ugyldige.");
+            return;
+        }
+
+        // 3) Find passere, der kan passe ALLE de valgte dyrearter (og ikke er en selv)
+        ArrayList<User> candidates = new ArrayList<>();
+
+        for (User user : userLogic.getUsers()) {
+            if (user == currentUser || !user.isSitter()) {
+                continue;
+            }
+
+            boolean canSitAll = true;
+            for (Pet pet : selectedPets) {
+                if (!user.getSitterProfile().canSit(pet.getSpecies())) {
+                    canSitAll = false;
+                    break;
+                }
+            }
+
+            if (canSitAll) {
+                candidates.add(user);
+            }
+        }
+
+        candidates = searchLogic.filterByDate(candidates, from, to);
+
+        if (candidates.isEmpty()) {
+            System.out.println("Ingen ledige dyrepassere blev fundet.");
+            return;
+        }
+
+        // 4) Swipe!
+        System.out.println("\nSwipe-vinduet åbner nu.");
+        System.out.println("X = nej tak (swipe venstre), Y = ja tak (swipe højre).");
+
+        SwipeUI swipe = new SwipeUI(candidates, currentUser, selectedPets,
+                from, to, bookingLogic);
+        Booking booking = swipe.show();
+
+        if (booking == null) {
+            System.out.println("Ingen booking blev oprettet.");
+        } else {
+            System.out.println("\nBOOKING OPRETTET!");
+            System.out.println(booking);
+        }
+    }
+
 
 }
