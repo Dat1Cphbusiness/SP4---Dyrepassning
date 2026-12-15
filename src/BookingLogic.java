@@ -41,4 +41,37 @@ public class BookingLogic {
 
         return booking;
     }
+
+    // Alle bookinger hvor brugeren er enten dyreejer eller dyrepasser
+    public ArrayList<Booking> getBookingsFor(User user, ArrayList<User> users) {
+        ArrayList<Booking> result = new ArrayList<>();
+
+        for (User u : users) {
+            if (!u.isSitter()) {
+                continue;
+            }
+            for (Booking booking : u.getSitterProfile().getBookings()) {
+                if (booking.getOwner() == user || booking.getSitter() == user) {
+                    result.add(booking);
+                }
+            }
+        }
+
+        return result;
+    }
+
+    // Sletter en booking. Kun dyreejeren eller dyrepasseren på bookingen må slette den.
+    // Perioden bliver automatisk ledig igen, fordi isAvailable() kun kigger på bookinglisten.
+    public boolean deleteBooking(Booking booking, User user) {
+        if (booking.getOwner() != user && booking.getSitter() != user) {
+            return false;
+        }
+
+        SitterProfile profile = booking.getSitter().getSitterProfile();
+        if (profile == null) {
+            return false;
+        }
+
+        return profile.removeBooking(booking);
+    }
 }
