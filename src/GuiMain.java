@@ -25,6 +25,7 @@ public class GuiMain {
     private MenuScreen mainMenu;
     private MenuScreen userMenu;
     private MenuScreen petMenu;
+    private MenuScreen bookingMenu;
 
     public GuiMain() {
         fileIO = new FileIO();
@@ -71,7 +72,7 @@ public class GuiMain {
                         "3. Tilføj ledige perioder",
                         "4. Søg efter dyrepassere",
                         "5. Swipe efter dyrepasser (X = nej, Y = ja)",
-                        "6. Mine bookinger",
+                        "6. Mine bookinger (se / slet)",
                         "7. Skift adgangskode",
                         "8. Slet konto",
                         "9. Log ud"},
@@ -86,6 +87,14 @@ public class GuiMain {
                         "4. Slet kæledyr",
                         "0. Tilbage"},
                 this::choosePetMenu);
+
+        bookingMenu = new MenuScreen("bookings",
+                () -> "===== BOOKINGER =====",
+                new String[]{
+                        "1. Se mine bookinger",
+                        "2. Slet en booking",
+                        "0. Tilbage"},
+                this::chooseBookingMenu);
 
         frame.setContentPane(root);
         frame.setVisible(true);
@@ -126,7 +135,12 @@ public class GuiMain {
         c.insets = new Insets(30, 10, 10, 10);
         panel.add(startButton, c);
 
-        return panel;
+        // Kaninen står i højre hjørne
+        JPanel page = new JPanel(new BorderLayout());
+        page.add(panel, BorderLayout.CENTER);
+        page.add(new RabbitPanel(), BorderLayout.EAST);
+
+        return page;
     }
 
     // =====================================================
@@ -155,6 +169,12 @@ public class GuiMain {
             JScrollPane scroll = new JScrollPane(area);
             scroll.setBorder(null);
             panel.add(scroll, BorderLayout.CENTER);
+
+            // Kaninen står i højre hjørne, med samme baggrund som teksten
+            RabbitPanel rabbit = new RabbitPanel();
+            rabbit.setOpaque(true);
+            rabbit.setBackground(area.getBackground());
+            panel.add(rabbit, BorderLayout.EAST);
 
             // Hver linje starter med sit tal: "1. Opret bruger"
             for (String line : lines) {
@@ -226,7 +246,7 @@ public class GuiMain {
                 swipeSitters();
                 break;
             case 6:
-                showBookings();
+                bookingMenu.show("");
                 break;
             case 7:
                 changePassword();
@@ -254,6 +274,20 @@ public class GuiMain {
                 break;
             case 4:
                 removePet();
+                break;
+            case 0:
+                userMenu.show("");
+                break;
+        }
+    }
+
+    private void chooseBookingMenu(int choice) {
+        switch (choice) {
+            case 1:
+                showBookings();
+                break;
+            case 2:
+                removeBooking();
                 break;
             case 0:
                 userMenu.show("");
@@ -328,13 +362,7 @@ public class GuiMain {
     }
 
     private void deleteAccount() {
-        int answer = JOptionPane.showConfirmDialog(frame,
-                "Er du sikker på, at du vil slette din konto?",
-                "Slet konto",
-                JOptionPane.YES_NO_OPTION,
-                JOptionPane.WARNING_MESSAGE);
-
-        if (answer == JOptionPane.YES_OPTION) {
+        if (confirm("Er du sikker på, at du vil slette din konto?", "Slet konto")) {
             userLogic.deleteUser(currentUser);
             currentUser = null;
             save();
@@ -423,13 +451,7 @@ public class GuiMain {
             return;
         }
 
-        int answer = JOptionPane.showConfirmDialog(frame,
-                "Vil du slette " + pet.getName() + "?",
-                "Slet kæledyr",
-                JOptionPane.YES_NO_OPTION,
-                JOptionPane.WARNING_MESSAGE);
-
-        if (answer == JOptionPane.YES_OPTION) {
+        if (confirm("Vil du slette " + pet.getName() + "?", "Slet kæledyr")) {
             currentUser.removePet(pet);
             save();
             petMenu.show("Kæledyret er slettet.");
@@ -471,17 +493,19 @@ public class GuiMain {
     }
 
     private Pet choosePet(String title) {
-        Object[] options = currentUser.getPets().toArray();
+        ArrayList<Pet> pets = currentUser.getPets();
 
-        Object selected = JOptionPane.showInputDialog(frame,
-                "Vælg kæledyr:",
-                title,
-                JOptionPane.QUESTION_MESSAGE,
-                null,
-                options,
-                options[0]);
+        String[] labels = new String[pets.size()];
+        for (int i = 0; i < pets.size(); i++) {
+            labels[i] = pets.get(i).toString();
+        }
 
-        return (Pet) selected;   // null hvis man trykker Annuller
+        int index = chooseIndex(title, "Vælg kæledyr:", labels);
+
+        if (index < 0) {
+            return null;   // Annuller
+        }
+        return pets.get(index);
     }
 
     /** Afkrydsningsliste. Returnerer null ved Annuller. */
@@ -505,7 +529,7 @@ public class GuiMain {
         panel.add(new JLabel("Hvilke kæledyr skal passes?"), BorderLayout.NORTH);
         panel.add(scroll, BorderLayout.CENTER);
 
-        int result = JOptionPane.showConfirmDialog(frame, panel, "Vælg kæledyr",
+        int result = showWithRabbit(panel, "Vælg kæledyr",
                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
 
         if (result != JOptionPane.OK_OPTION) {
@@ -764,7 +788,60 @@ public class GuiMain {
             sb.append("Ingen.\n");
         }
 
-        userMenu.show(sb.toString());
+        bookingMenu.show(sb.toString());
+    }
+
+    private void removeBooking() {
+        ArrayList<Booking> bookings =
+                bookingLogic.getBookingsFor(currentUser, userLogic.getUsers());
+
+        if (bookings.isEmpty()) {
+            bookingMenu.show("Du har ingen bookinger at slette.");
+            return;
+        }
+
+        String[] labels = new String[bookings.size()];
+        for (int i = 0; i < bookings.size(); i++) {
+            labels[i] = bookingLabel(bookings.get(i));
+        }
+
+        int index = chooseIndex("Slet booking", "Vælg booking:", labels);
+        if (index < 0) {
+            return;   // Annuller
+        }
+
+        Booking booking = bookings.get(index);
+
+        if (!confirm("Vil du slette denne booking?\n"
+                + "(Den forsvinder også hos den anden part.)\n\n" + booking, "Slet booking")) {
+            bookingMenu.show("Bookingen er ikke slettet.");
+            return;
+        }
+
+        if (bookingLogic.deleteBooking(booking, currentUser)) {
+            save();
+            bookingMenu.show("Bookingen er slettet. Perioden er ledig igen.");
+        } else {
+            bookingMenu.show("Bookingen kunne ikke slettes.");
+        }
+    }
+
+    // En kort linje til listen, fx "2026-12-24 til 2026-12-28 hos bo - Fido"
+    private String bookingLabel(Booking booking) {
+        String who;
+        if (booking.getOwner() == currentUser) {
+            who = "hos " + booking.getSitter().getUsername();
+        } else {
+            who = "for " + booking.getOwner().getUsername();
+        }
+
+        ArrayList<String> petNames = new ArrayList<>();
+        for (Pet pet : booking.getPets()) {
+            petNames.add(pet.getName());
+        }
+
+        return booking.getFromDate() + " til " + booking.getToDate()
+                + " " + who + " - " + String.join(", ", petNames);
     }
 
     // =====================================================
@@ -807,6 +884,72 @@ public class GuiMain {
             }
         }
         return values;
+    }
+
+    /** Ja/nej-popup. Returnerer true ved Ja. */
+    private boolean confirm(String message, String title) {
+        JTextArea text = new JTextArea(message);
+        text.setEditable(false);
+        text.setFocusable(false);
+        text.setOpaque(false);
+        text.setFont(UIManager.getFont("Label.font"));
+
+        int answer = showWithRabbit(text, title,
+                JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+
+        return answer == JOptionPane.YES_OPTION;
+    }
+
+    /** Popup med en rulleliste. Returnerer nummeret på det valgte (fra 0), eller -1 ved Annuller. */
+    private int chooseIndex(String title, String label, String[] options) {
+        JComboBox<String> box = new JComboBox<>(options);
+
+        JPanel content = new JPanel(new BorderLayout(5, 5));
+        content.add(new JLabel(label), BorderLayout.NORTH);
+        content.add(box, BorderLayout.CENTER);
+
+        int result = showWithRabbit(content, title,
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE);
+
+        if (result != JOptionPane.OK_OPTION) {
+            return -1;
+        }
+        return box.getSelectedIndex();
+    }
+
+    /**
+     * Viser en popup (som JOptionPane.showConfirmDialog), men med en kanin til højre for
+     * indholdet. Kaninen gøres større, til den fylder mindst 15 % af hele popup-vinduet.
+     * Bruges IKKE til popups med tekstfelter (dem klarer form() uden kanin).
+     * Returnerer JOptionPane.YES_OPTION, OK_OPTION osv. - eller CLOSED_OPTION.
+     */
+    private int showWithRabbit(JComponent content, String title, int optionType, int messageType) {
+        RabbitPanel rabbit = new RabbitPanel(40);
+
+        JPanel message = new JPanel(new BorderLayout(10, 0));
+        message.add(content, BorderLayout.CENTER);
+        message.add(rabbit, BorderLayout.EAST);
+
+        JOptionPane pane = new JOptionPane(message, messageType, optionType);
+        JDialog dialog = pane.createDialog(frame, title);
+
+        int width = 40;
+        dialog.pack();
+        while (width < 600 && !rabbit.fillsEnough(dialog.getContentPane().getSize())) {
+            width += 4;
+            rabbit.setFixedWidth(width);
+            dialog.pack();
+        }
+
+        dialog.setLocationRelativeTo(frame);
+        dialog.setVisible(true);   // venter her, til brugeren trykker på en knap
+        dialog.dispose();
+
+        Object value = pane.getValue();
+        if (value instanceof Integer) {
+            return (Integer) value;
+        }
+        return JOptionPane.CLOSED_OPTION;   // lukket med krydset
     }
 
     private LocalDate parseDate(String text) {

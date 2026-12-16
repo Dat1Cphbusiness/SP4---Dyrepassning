@@ -89,5 +89,9 @@ public class SitterProfile {
     public void addBooking(Booking booking) {
         bookings.add(booking);
     }
+
+    public boolean removeBooking(Booking booking) {
+        return bookings.remove(booking);
+    }
 }
 

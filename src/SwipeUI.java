@@ -40,7 +40,7 @@ public class SwipeUI {
 
     private JDialog dialog;
     private CardPanel cardPanel;
-    private javax.swing.Timer timer;
+    private Timer timer;
 
     public SwipeUI(ArrayList<User> sitters, User owner, ArrayList<Pet> pets,
                    LocalDate from, LocalDate to, BookingLogic bookingLogic) {
@@ -80,7 +80,15 @@ public class SwipeUI {
 
         cardPanel = new CardPanel();
         cardPanel.setPreferredSize(new Dimension(CARD_W + 100, CARD_H + 130));
-        dialog.setContentPane(cardPanel);
+
+        // Kaninen står til højre for kortet, nederst i hjørnet
+        int rabbitWidth = RabbitPanel.widthBeside(CARD_W + 100, CARD_H + 130);
+        JPanel page = new JPanel(new BorderLayout());
+        page.setBackground(new Color(240, 240, 245));
+        page.add(cardPanel, BorderLayout.CENTER);
+        page.add(new RabbitPanel(rabbitWidth), BorderLayout.EAST);
+
+        dialog.setContentPane(page);
         dialog.pack();
         dialog.setResizable(false);
         dialog.setLocationRelativeTo(null);
@@ -157,7 +165,7 @@ public class SwipeUI {
         direction = animationDirection;
         animating = true;
 
-        timer = new javax.swing.Timer(15, e -> animationStep());
+        timer = new Timer(15, e -> animationStep());
         timer.start();
     }
 
